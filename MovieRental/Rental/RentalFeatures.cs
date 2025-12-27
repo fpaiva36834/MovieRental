@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using MovieRental.Data;
+using System.Drawing;
 
 namespace MovieRental.Rental
 {
@@ -11,19 +12,32 @@ namespace MovieRental.Rental
 			_movieRentalDb = movieRentalDb;
 		}
 
-		//TODO: make me async :(
-		public Rental Save(Rental rental)
+        /// <summary>
+        /// Registo de um novo aluguer.
+        /// </summary>
+        /// <param name="rental">Ficha do aluguer a registar.</param>
+        /// <returns></returns>
+        public async Task<Rental> SaveAsync(Rental rental)
 		{
-			_movieRentalDb.Rentals.Add(rental);
-			_movieRentalDb.SaveChanges();
+            // O AddAsync só é necessário quando existem geradores de valor assíncronos
+            _movieRentalDb.Rentals.Add(rental); // Add síncrono é suficiente
+            await _movieRentalDb.SaveChangesAsync();
 			return rental;
 		}
 
-		//TODO: finish this method and create an endpoint for it
-		public IEnumerable<Rental> GetRentalsByCustomerName(string customerName)
+        /// <summary>
+        /// Obtenção de todos os alugueres de um cliente pelo nome.
+        /// </summary>
+        /// <param name="customerName">Nome do cliente.</param>
+        /// <returns></returns>
+        public async Task<IEnumerable<Rental>> GetRentalsByCustomerNameAsync(string customerName)
 		{
-			return [];
-		}
+			var dados = await _movieRentalDb.Rentals
+                .Include(x => x.Movie)
+                .Where(x => string.Equals(x.CustomerName, customerName, StringComparison.OrdinalIgnoreCase))
+				.ToListAsync();
 
+			return dados;
+        }
 	}
 }

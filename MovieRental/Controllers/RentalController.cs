@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using MovieRental.Movie;
 using MovieRental.Rental;
+using System.Threading.Tasks;
 
 namespace MovieRental.Controllers
 {
@@ -18,10 +19,28 @@ namespace MovieRental.Controllers
 
 
         [HttpPost]
-        public IActionResult Post([FromBody] Rental.Rental rental)
+        public async Task<IActionResult> Post([FromBody] Rental.Rental rental)
         {
-	        return Ok(_features.Save(rental));
+	        return Ok(await _features.SaveAsync(rental));
         }
 
-	}
+        [HttpGet("customer/{customerName}")]
+        public async Task<IActionResult> GetByCustomerNameAsync(string customerName)
+        {
+            if(string.IsNullOrWhiteSpace(customerName))
+            {
+                return BadRequest("O nome do cliente não pode estar vazio.");
+            }
+
+            var rentals = await _features.GetRentalsByCustomerNameAsync(customerName);
+
+            if (!rentals.Any())
+            {
+                return NotFound($"Nenhum aluguer encontrado para o cliente: {customerName}");
+            }
+
+            return Ok(rentals);
+        }
+
+    }
 }
