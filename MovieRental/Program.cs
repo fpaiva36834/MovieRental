@@ -8,8 +8,10 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddEntityFrameworkSqlite().AddDbContext<MovieRentalDbContext>();
-
-builder.Services.AddSingleton<IRentalFeatures, RentalFeatures>();
+// A interface IMovieFeatures não estava registada no container de injeção de dependências.
+builder.Services.AddScoped<IMovieFeatures, MovieFeatures>();
+// Alteração do tipo de serviço de Singleton para Scoped para a obtenção de uma nova instância por requisição.
+builder.Services.AddScoped<IRentalFeatures, RentalFeatures>();
 
 var app = builder.Build();
 
