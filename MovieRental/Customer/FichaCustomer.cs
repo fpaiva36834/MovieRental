@@ -32,9 +32,9 @@ namespace MovieRental.Customer
         }
 
         /// <summary>
-        /// Expression para projection de RentalDataEF para FichaRental.
+        /// Expression para projection de CustomerDataEF para FichaCustomer.
         /// Usa-se em queries LINQ to Entities para gerar SQL otimizado.
-        /// Exemplo de uso: _dbContext.Rentals.Select(FichaRental.ProjectionExpression)
+        /// Exemplo de uso: _dbContext.Customers.Select(FichaCustomer.Projection)
         /// </summary>
         public static Expression<Func<CustomerDataEF, FichaCustomer>> ProjectionParcial =>
             x => new FichaCustomer
@@ -45,5 +45,12 @@ namespace MovieRental.Customer
                 x.Phone,
                 null
             );
+
+        /// <summary>
+        /// Função para usar em projections aninhadas (dentro de outras Expressions).
+        /// Exemplo: new FichaRental(..., FichaCustomer.FromEF(x.CustomerData), ...)
+        /// </summary>
+        public static FichaCustomer FromEF(CustomerDataEF x) =>
+            new(x.Id, x.Name, x.Email, x.Phone, null);
     }
 }

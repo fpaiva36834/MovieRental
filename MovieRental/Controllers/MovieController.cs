@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using MovieRental.DTOs;
 using MovieRental.Movie;
 
 namespace MovieRental.Controllers
@@ -7,7 +8,6 @@ namespace MovieRental.Controllers
     [Route("[controller]")]
     public class MovieController : ControllerBase
     {
-
         private readonly IMovieFeatures _features;
 
         public MovieController(IMovieFeatures features)
@@ -34,11 +34,6 @@ namespace MovieRental.Controllers
         [HttpGet("{page:int}")]
         public async Task<IActionResult> GetByPage(int page)
         {
-            if (page < 1)
-            {
-                return BadRequest("O número da página deve ser maior ou igual a 1.");
-            }
-
             var movies = await _features.GetAll(page);
             return Ok(movies);
         }
@@ -46,17 +41,12 @@ namespace MovieRental.Controllers
         /// <summary>
         /// Cria um novo filme.
         /// </summary>
-        /// <param name="movie">Dados do filme a criar</param>
+        /// <param name="request">Dados do filme a criar</param>
         /// <returns>Filme criado</returns>
         [HttpPost]
-        public async Task<IActionResult> Post([FromBody] FichaMovie movie)
+        public async Task<IActionResult> Post([FromBody] MovieRequest request)
         {
-            if (movie == null)
-            {
-                return BadRequest("Os dados do filme não podem estar vazios.");
-            }
-
-            var result = await _features.SaveAsync(movie);
+            var result = await _features.SaveAsync(request);
             return Ok(result);
         }
     }

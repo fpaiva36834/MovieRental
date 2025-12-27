@@ -14,15 +14,15 @@ namespace MovieRental.Movie
         public IEnumerable<FichaRental> Rentals { get; private set; }
 
         public FichaMovie()
-           : this(0, string.Empty, null)
+           : this(0, string.Empty,0, null)
             { }
 
         public FichaMovie(FichaMovie m)
-            : this(m.Id, m.Title, m.Rentals)
+            : this(m.Id, m.Title, m.PricePerDay, m.Rentals)
         { }
 
-        public FichaMovie(int id, string title, IEnumerable<FichaRental> rentals)
-        : base(id, title)
+        public FichaMovie(int id, string title, double pricePerDay, IEnumerable<FichaRental> rentals)
+        : base(id, title, pricePerDay)
         {
             Rentals = rentals?.ToList() ?? new List<FichaRental>();
         }
@@ -33,16 +33,24 @@ namespace MovieRental.Movie
         }
 
         /// <summary>
-        /// Expression para projection de RentalDataEF para FichaRental.
+        /// Expression para projection de MovieDataEF para FichaMovie.
         /// Usa-se em queries LINQ to Entities para gerar SQL otimizado.
-        /// Exemplo de uso: _dbContext.Rentals.Select(FichaRental.ProjectionExpression)
+        /// Exemplo de uso: _dbContext.Movies.Select(FichaMovie.Projection)
         /// </summary>
-        public static Expression<Func<MovieDataEF, FichaMovie>> ProjectionParcial =>
+        public static Expression<Func<MovieDataEF, FichaMovie>> Projection =>
             x => new FichaMovie
             (
                 x.Id,
                 x.Title,
+                x.PricePerDay,
                 null
             );
+
+        /// <summary>
+        /// Função para usar em projections aninhadas (dentro de outras Expressions).
+        /// Exemplo: new FichaRental(..., FichaMovie.FromEF(x.MovieData), ...)
+        /// </summary>
+        public static FichaMovie FromEF(MovieDataEF x) =>
+            new FichaMovie(x.Id, x.Title, x.PricePerDay, null);
     }
 }

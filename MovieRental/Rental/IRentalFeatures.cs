@@ -1,7 +1,10 @@
-﻿namespace MovieRental.Rental;
+using MovieRental.DTOs;
+
+namespace MovieRental.Rental;
 
 public interface IRentalFeatures
 {
-	Task<RentalData> SaveAsync(RentalData rental);
-	Task<IEnumerable<RentalData>> GetRentalsByCustomerNameAsync(string customerName);
+	Task<RentalResponse> SaveAsync(RentalRequest request);
+	Task<IEnumerable<RentalResponse>> GetAllAsync(int page = 1, int pageSize = 20);
+	Task<IEnumerable<RentalResponse>> GetRentalsByCustomerNameAsync(string customerName);
 }

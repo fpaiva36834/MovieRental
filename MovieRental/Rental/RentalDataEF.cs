@@ -14,5 +14,13 @@ namespace MovieRental.Rental
         public virtual Movie.MovieDataEF MovieData { get; set; }
         [ForeignKey(nameof(CustomerId))]
         public virtual Customer.CustomerDataEF CustomerData { get; set; }
+
+        public RentalDataEF()
+            : base()
+        { }
+
+        public RentalDataEF(RentalData r)
+            : base(r)
+        { }
     }
 }

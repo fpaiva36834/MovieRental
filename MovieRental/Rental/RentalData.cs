@@ -11,17 +11,17 @@ namespace MovieRental.Rental
 		public int DaysRented { get; set; }
 		public int MovieId { get; set; }
 		public string PaymentMethod { get; set; }
-		public string CustomerId { get; set; }
+		public int CustomerId { get; set; }
 
         public RentalData()
-            : this (0, 0, 0, string.Empty, string.Empty)
+            : this (0, 0, 0, string.Empty, 0)
         { }
 
         public RentalData(RentalData r)
             : this (r.Id, r.DaysRented, r.MovieId, r.PaymentMethod, r.CustomerId)
         { }
 
-        public RentalData(int id, int daysRented, int movieId, string paymentMethod, string customerId)
+        public RentalData(int id, int daysRented, int movieId, string paymentMethod, int customerId)
         {
             Id = id;
             DaysRented = daysRented;

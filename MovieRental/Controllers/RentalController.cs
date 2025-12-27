@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
-using MovieRental.Movie;
+using MovieRental.DTOs;
 using MovieRental.Rental;
-using System.Threading.Tasks;
 
 namespace MovieRental.Controllers
 {
@@ -9,7 +8,6 @@ namespace MovieRental.Controllers
     [Route("[controller]")]
     public class RentalController : ControllerBase
     {
-
         private readonly IRentalFeatures _features;
 
         public RentalController(IRentalFeatures features)
@@ -17,30 +15,51 @@ namespace MovieRental.Controllers
             _features = features;
         }
 
-
-        [HttpPost]
-        public async Task<IActionResult> Post([FromBody] Rental.RentalData rental)
+        /// <summary>
+        /// Obtém todos os alugueres da primeira página.
+        /// </summary>
+        /// <returns>Lista de alugueres da página 1</returns>
+        [HttpGet]
+        public async Task<IActionResult> Get()
         {
-	        return Ok(await _features.SaveAsync(rental));
-        }
-
-        [HttpGet("customer/{customerName}")]
-        public async Task<IActionResult> GetByCustomerNameAsync(string customerName)
-        {
-            if(string.IsNullOrWhiteSpace(customerName))
-            {
-                return BadRequest("O nome do cliente n�o pode estar vazio.");
-            }
-
-            var rentals = await _features.GetRentalsByCustomerNameAsync(customerName);
-
-            if (!rentals.Any())
-            {
-                return NotFound($"Nenhum aluguer encontrado para o cliente: {customerName}");
-            }
-
+            var rentals = await _features.GetAllAsync(page: 1);
             return Ok(rentals);
         }
 
+        /// <summary>
+        /// Obtém todos os alugueres de uma página específica.
+        /// </summary>
+        /// <param name="page">Número da página</param>
+        /// <returns>Lista paginada de alugueres</returns>
+        [HttpGet("{page:int}")]
+        public async Task<IActionResult> GetByPage(int page)
+        {
+            var rentals = await _features.GetAllAsync(page);
+            return Ok(rentals);
+        }
+
+        /// <summary>
+        /// Obtém todos os alugueres de um cliente pelo nome.
+        /// </summary>
+        /// <param name="customerName">Nome do cliente</param>
+        /// <returns>Lista de alugueres do cliente</returns>
+        [HttpGet("customer/{customerName}")]
+        public async Task<IActionResult> GetByCustomerNameAsync(string customerName)
+        {
+            var rentals = await _features.GetRentalsByCustomerNameAsync(customerName);
+            return Ok(rentals);
+        }
+
+        /// <summary>
+        /// Cria um novo aluguer.
+        /// </summary>
+        /// <param name="request">Dados do aluguer a criar</param>
+        /// <returns>Aluguer criado</returns>
+        [HttpPost]
+        public async Task<IActionResult> Post([FromBody] RentalRequest request)
+        {
+            var result = await _features.SaveAsync(request);
+            return Ok(result);
+        }
     }
 }
