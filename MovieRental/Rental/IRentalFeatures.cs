@@ -2,6 +2,6 @@
 
 public interface IRentalFeatures
 {
-	Task<Rental> SaveAsync(Rental rental);
-	Task<IEnumerable<Rental>> GetRentalsByCustomerNameAsync(string customerName);
+	Task<RentalData> SaveAsync(RentalData rental);
+	Task<IEnumerable<RentalData>> GetRentalsByCustomerNameAsync(string customerName);
 }

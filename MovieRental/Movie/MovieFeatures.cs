@@ -1,4 +1,5 @@
-﻿using MovieRental.Data;
+﻿using Microsoft.EntityFrameworkCore;
+using MovieRental.Data;
 
 namespace MovieRental.Movie
 {
@@ -10,19 +11,27 @@ namespace MovieRental.Movie
 			_movieRentalDb = movieRentalDb;
 		}
 		
-		public Movie Save(Movie movie)
+		public async Task<FichaMovie> SaveAsync(FichaMovie movie)
 		{
-			_movieRentalDb.Movies.Add(movie);
-			_movieRentalDb.SaveChanges();
+			var entidadeEF = movie.ToEF();
+
+            _movieRentalDb.Movies.Add(entidadeEF);
+			await _movieRentalDb.SaveChangesAsync();
 			return movie;
 		}
-
-		// TODO: tell us what is wrong in this method? Forget about the async, what other concerns do you have?
-		public List<Movie> GetAll()
-		{
-			return _movieRentalDb.Movies.ToList();
-		}
-
-
-	}
+        /// <summary>
+        /// Obtenção de todos os filmes com paginação.
+        /// Usa a projection definida em FichaMovie.ProjectionParcial para otimizar a query.
+        /// </summary>
+        public async Task<IEnumerable<FichaMovie>> GetAll(int page = 1, int pageSize = 20)
+        {
+            return await _movieRentalDb.Movies
+                .AsNoTracking()                      // Não faz tracking (performance)
+                .OrderBy(m => m.Title)               // Ordenação consistente
+                .Skip((page - 1) * pageSize)         // Paginação
+                .Take(pageSize)
+                .Select(FichaMovie.ProjectionParcial) // Usa a projection definida em FichaMovie
+                .ToListAsync();                      // Assíncrono
+        }
+    }
 }

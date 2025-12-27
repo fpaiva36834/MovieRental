@@ -19,7 +19,7 @@ namespace MovieRental.Controllers
 
 
         [HttpPost]
-        public async Task<IActionResult> Post([FromBody] Rental.Rental rental)
+        public async Task<IActionResult> Post([FromBody] Rental.RentalData rental)
         {
 	        return Ok(await _features.SaveAsync(rental));
         }

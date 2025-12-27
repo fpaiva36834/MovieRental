@@ -6,10 +6,11 @@ namespace MovieRental.Data
 {
 	public class MovieRentalDbContext : DbContext
 	{
-		public DbSet<Movie.Movie> Movies { get; set; }
-		public DbSet<Rental.Rental> Rentals { get; set; }
+		public DbSet<Movie.MovieDataEF> Movies { get; set; }
+		public DbSet<Rental.RentalDataEF> Rentals { get; set; }
+		public DbSet<Customer.CustomerDataEF> Customers { get; set; }
 
-		private string DbPath { get; }
+        private string DbPath { get; }
 
 		public MovieRentalDbContext()
 		{

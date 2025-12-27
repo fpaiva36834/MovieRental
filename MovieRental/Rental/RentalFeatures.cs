@@ -17,24 +17,44 @@ namespace MovieRental.Rental
         /// </summary>
         /// <param name="rental">Ficha do aluguer a registar.</param>
         /// <returns></returns>
-        public async Task<Rental> SaveAsync(Rental rental)
+        public async Task<RentalData> SaveAsync(RentalData rental)
 		{
-            // O AddAsync só é necessário quando existem geradores de valor assíncronos
-            _movieRentalDb.Rentals.Add(rental); // Add síncrono é suficiente
+			// Converte RentalData para RentalDataEF para persistência
+			var rentalEF = new RentalDataEF
+			{
+				DaysRented = rental.DaysRented,
+				MovieId = rental.MovieId,
+				PaymentMethod = rental.PaymentMethod,
+				CustomerId = rental.CustomerId
+			};
+
+            _movieRentalDb.Rentals.Add(rentalEF);
             await _movieRentalDb.SaveChangesAsync();
-			return rental;
+
+			// Retorna como RentalData
+			return new RentalData(rentalEF);
 		}
 
         /// <summary>
         /// Obtenção de todos os alugueres de um cliente pelo nome.
+        /// Usa projection para otimizar a query, carregando apenas os dados necessários.
         /// </summary>
         /// <param name="customerName">Nome do cliente.</param>
         /// <returns></returns>
-        public async Task<IEnumerable<Rental>> GetRentalsByCustomerNameAsync(string customerName)
+        public async Task<IEnumerable<RentalData>> GetRentalsByCustomerNameAsync(string customerName)
 		{
+			// Usa projection para carregar apenas os dados necessários
+			// Evita carregar toda a entidade EF com suas navegações
 			var dados = await _movieRentalDb.Rentals
-                .Include(x => x.Movie)
-                .Where(x => string.Equals(x.CustomerName, customerName, StringComparison.OrdinalIgnoreCase))
+                .Where(x => x.CustomerData.Name.ToLower() == customerName.ToLower())
+				.Select(x => new RentalData
+				{
+					Id = x.Id,
+					DaysRented = x.DaysRented,
+					MovieId = x.MovieId,
+					PaymentMethod = x.PaymentMethod,
+					CustomerId = x.CustomerId
+				})
 				.ToListAsync();
 
 			return dados;
